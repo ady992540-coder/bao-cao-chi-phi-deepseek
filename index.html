@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chi phí DeepSeek API theo ngày – Neon EQVN</title>
+<style>
+  :root {
+    --bg: #0a0305;
+    --card-tren: rgba(44, 8, 16, .92);
+    --card-duoi: rgba(14, 3, 7, .95);
+    --text: #fff5f7;
+    --muted: #f3aeb9;
+    --line: rgba(255, 60, 90, .55);
+    --eqvn-dam: #8c0007;
+    --eqvn-do: #a80810;
+    --eqvn-sang: #c20811;
+    --neon: #ff2d55;
+    --neon-nhat: #ff6b8a;
+    --amber: #ffb703;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    background:
+      radial-gradient(circle at 50% -10%, rgba(168, 8, 16, .65), transparent 42%),
+      radial-gradient(circle at 100% 32%, rgba(255, 30, 60, .17), transparent 36%),
+      radial-gradient(circle at 0% 76%, rgba(140, 0, 7, .4), transparent 42%),
+      linear-gradient(180deg, #15040a 0%, #080203 55%, #120307 100%);
+    background-attachment: fixed;
+  }
+  header {
+    position: relative;
+    text-align: center;
+    padding: 34px 24px 26px;
+    border-bottom: 1px solid rgba(255, 60, 90, .35);
+    background: linear-gradient(180deg, rgba(140, 0, 7, .38), rgba(10, 3, 5, .08));
+  }
+  header .wrap, main { max-width: 1180px; margin: 0 auto; }
+  header h1 {
+    margin: 0 0 12px;
+    font-size: clamp(24px, 4vw, 38px);
+    letter-spacing: .6px;
+    text-transform: uppercase;
+    color: #fff;
+    text-shadow: 0 0 6px #fff, 0 0 18px #ff2d55,
+      0 0 42px #a80810, 0 0 72px #8c0007;
+  }
+  header p {
+    margin: 0;
+    font-size: 13px;
+    color: #ffd7de;
+    text-shadow: 0 0 10px rgba(255, 45, 85, .85);
+  }
+  .o-do-ngang {
+    display: inline-block;
+    width: 72%;
+    max-width: 540px;
+    height: 2px;
+    margin: 16px auto 0;
+    background: linear-gradient(90deg, transparent, #fff, #ff2d55,
+      #fff, transparent);
+    box-shadow: 0 0 16px #ff2d55;
+  }
+  .nut-sheet {
+    display: inline-block;
+    margin-top: 14px;
+    padding: 9px 18px;
+    border-radius: 999px;
+    color: #fff;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #ff1e3c, #8c0007);
+    border: 1px solid rgba(255, 255, 255, .75);
+    box-shadow: 0 0 12px rgba(255, 45, 85, .85),
+      0 0 28px rgba(168, 8, 16, .65);
+    text-shadow: 0 0 8px #fff;
+  }
+  .nut-sheet:hover { filter: brightness(1.15); }
+  main { padding: 24px 22px 44px; }
+  .kpi {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .kpi .box, .card {
+    position: relative;
+    background: linear-gradient(180deg, var(--card-tren), var(--card-duoi));
+    border: 1.5px solid rgba(255, 86, 110, .92);
+    border-radius: var(--radius);
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, .25),
+      0 0 16px rgba(255, 45, 85, .62),
+      0 0 42px rgba(168, 8, 16, .42),
+      inset 0 0 22px rgba(255, 45, 85, .13);
+  }
+  .kpi .box { padding: 16px 14px; text-align: center; }
+  .kpi .box .nhan {
+    font-size: 11px;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    color: #ffa7b6;
+    margin-bottom: 8px;
+  }
+  .kpi .box .so {
+    font-size: 23px;
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 0 0 8px #ff4d6d, 0 0 22px #ff1e3c, 0 0 38px #a80810;
+  }
+  .kpi .box .phu { font-size: 11px; color: #f0b8c1; margin-top: 5px; }
+  .grid {
+    display: grid;
+    grid-template-columns: 1.25fr .75fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    padding: 18px 20px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .card h2 {
+    margin: 0 0 12px;
+    font-size: 17px;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    color: #fff;
+    text-shadow: 0 0 8px #ff2d55, 0 0 20px #a80810;
+  }
+  .card .mo-ta { font-size: 12px; color: var(--muted); margin: -6px 0 12px; }
+  svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .chu-thich {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 10px;
+  }
+  .cham {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 6px;
+    box-shadow: 0 0 8px currentColor;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td {
+    padding: 9px 10px;
+    border-bottom: 1px solid rgba(255, 90, 115, .18);
+    text-align: right;
+    white-space: nowrap;
+  }
+  th:first-child, td:first-child { text-align: left; }
+  th {
+    color: #ffd0d8;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: .3px;
+    background: rgba(140, 0, 7, .45);
+  }
+  tbody tr { cursor: pointer; transition: background .15s; }
+  tbody tr:hover { background: rgba(255, 45, 85, .13); }
+  tbody tr.dang-chon {
+    background: rgba(255, 45, 85, .24);
+    font-weight: 700;
+    box-shadow: inset 0 0 16px rgba(255, 45, 85, .25);
+  }
+  .bang-cuon { overflow-x: auto; }
+  .tooltip {
+    position: fixed;
+    pointer-events: none;
+    z-index: 10;
+    display: none;
+    max-width: 270px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #fff;
+    background: rgba(28, 3, 8, .97);
+    border: 1px solid #ff4d6d;
+    box-shadow: 0 0 14px rgba(255, 45, 85, .85),
+      0 0 30px rgba(168, 8, 16, .55);
+  }
+  .tai-len { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .tai-len label {
+    padding: 9px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #ff1e3c, #8c0007);
+    border: 1px solid rgba(255, 255, 255, .75);
+    box-shadow: 0 0 12px rgba(255, 45, 85, .8);
+  }
+  .tai-len input { display: none; }
+  .tai-len button {
+    padding: 9px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    color: #ffe1e6;
+    background: rgba(255, 45, 85, .12);
+    border: 1px solid rgba(255, 100, 125, .85);
+    box-shadow: 0 0 10px rgba(255, 45, 85, .35);
+  }
+  .tai-len button:hover { background: rgba(255, 45, 85, .25); }
+  .tai-len .trang-thai { font-size: 12px; color: var(--muted); }
+  footer {
+    text-align: center;
+    color: #d98f9c;
+    font-size: 12px;
+    padding: 0 24px 32px;
+  }
+  footer a { color: #ff7a92; text-decoration: none; }
+  @media (max-width: 640px) {
+    header { padding: 24px 14px 20px; }
+    main { padding: 18px 12px 34px; }
+    .card { padding: 14px 12px; }
+    th, td { padding: 7px 8px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>💸 Chi phí DeepSeek API theo ngày</h1>
+    <p>Kỳ báo cáo: 01/12/2026 – 15/12/2026 · Nguồn: DeepSeek Platform API, usage_data_2026-12-10_2026-12-10.zip · Múi giờ GMT+8 · Cập nhật 15/12/2026 02:08:02</p>
+    <div class="o-do-ngang"></div>
+    <div><a class="nut-sheet" href="https://docs.google.com/spreadsheets/d/1zkIZN6v1jEvKTcItZ7qAmHM0zt2rS53vUdGzV34usjY/edit?usp=drivesdk" target="_blank" rel="noopener">📗 Mở Google Sheet</a></div>
+  </div>
+</header>
+
+<main>
+  <div class="kpi" id="khu-kpi"></div>
+
+  <div class="card">
+    <h2>📋 Bảng báo cáo mỗi ngày xài bao nhiêu tiền</h2>
+    <div class="mo-ta">Chi phí DeepSeek API theo từng ngày (USD).
+      Nhấn vào một dòng để xem chi tiết theo giờ.</div>
+    <div class="bang-cuon">
+      <table>
+        <thead>
+          <tr>
+            <th>STT</th><th>Ngày</th><th>Thứ</th><th>Chi phí (USD)</th>
+            <th>Lũy kế (USD)</th><th>Request</th>
+            <th>Token cache trúng</th><th>Token cache trượt</th>
+            <th>Token ra</th><th>Tổng token</th>
+          </tr>
+        </thead>
+        <tbody id="bang-ngay"></tbody>
+      </table>
+    </div>
+    <div class="tai-len" style="margin-top:12px">
+      <button id="nut-tai-csv" type="button">⬇️ Tải CSV</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>📊 Chi phí theo từng ngày</h2>
+      <div class="mo-ta">Nhấn vào một cột để xem chi tiết theo giờ.</div>
+      <div id="chart-ngay"></div>
+    </div>
+    <div class="card">
+      <h2>🧩 Cơ cấu token</h2>
+      <div class="mo-ta" id="mo-ta-token"></div>
+      <div id="chart-token"></div>
+      <div class="chu-thich" id="chu-thich-token"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 id="tieu-de-gio">⏰ Chi phí theo giờ</h2>
+    <div class="mo-ta">Di chuột vào cột để xem tiền, số request và token.</div>
+    <div id="chart-gio"></div>
+  </div>
+
+
+  <div class="card">
+    <h2 id="tieu-de-bang-gio">🕒 Chi tiết theo giờ</h2>
+    <div class="bang-cuon">
+      <table>
+        <thead>
+          <tr>
+            <th>Giờ</th><th>Chi phí (USD)</th><th>Request</th>
+            <th>Token cache trúng</th><th>Token cache trượt</th>
+            <th>Token ra</th><th>Tổng token</th>
+          </tr>
+        </thead>
+        <tbody id="bang-gio"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📂 Thêm dữ liệu ngày khác</h2>
+    <div class="mo-ta">Chọn một hoặc nhiều file CSV xuất từ DeepSeek
+      (cost-*.csv, amount-*.csv). Với file ZIP, chạy lại script Python.</div>
+    <div class="tai-len">
+      <label for="file-csv">Chọn file CSV</label>
+      <input id="file-csv" type="file" accept=".csv" multiple>
+      <button id="nut-goc" type="button">Dùng lại dữ liệu gốc</button>
+      <span class="trang-thai" id="trang-thai-tai"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🤖 Chi phí theo model</h2>
+    <div class="bang-cuon">
+      <table>
+        <thead>
+          <tr>
+            <th>Model</th><th>Chi phí (USD)</th><th>Request</th>
+            <th>Token cache trúng</th><th>Token cache trượt</th>
+            <th>Token ra</th>
+          </tr>
+        </thead>
+        <tbody id="bang-model"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<footer>
+  Báo cáo tạo bởi <code>bao_cao_tien_deepseek_web.py</code> ·
+  Số liệu từ DeepSeek Platform · Mỗi Google Sheet tương ứng 1 website neon · 🌐 <a href="https://ady992540-coder.github.io/bao-cao-chi-phi-deepseek/" target="_blank" rel="noopener">https://ady992540-coder.github.io/bao-cao-chi-phi-deepseek/</a>
+</footer>
+
+<div class="tooltip" id="tooltip"></div>
+<script id="du-lieu" type="application/json">{"currency": "USD", "ngay": {"2026-12-01": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0, "gio": {"00": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "01": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "02": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "03": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "04": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "05": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "06": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "07": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "08": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "09": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "10": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "11": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "12": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "13": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "14": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "15": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "16": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "17": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "18": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "19": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "20": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "21": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "22": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "23": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}}, "mo_hinh": {"deepseek-flash": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}}}, "2026-12-02": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0, "gio": {"00": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "01": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "02": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "03": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "04": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "05": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "06": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "07": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "08": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "09": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "10": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "11": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "12": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "13": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "14": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "15": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "16": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "17": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "18": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "19": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "20": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "21": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "22": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "23": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}}, "mo_hinh": {"deepseek-flash": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}}}, "2026-12-03": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0, "gio": {"00": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "01": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "02": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "03": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "04": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "05": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "06": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "07": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "08": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "09": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "10": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "11": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "12": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "13": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "14": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "15": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "16": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "17": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "18": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "19": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "20": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "21": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "22": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "23": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}}, "mo_hinh": {"deepseek-flash": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}}}, "2026-12-04": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0, "gio": {"00": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "01": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "02": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "03": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "04": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "05": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "06": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "07": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "08": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "09": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "10": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "11": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "12": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "13": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "14": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "15": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "16": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "17": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "18": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "19": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "20": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "21": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "22": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "23": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}}, "mo_hinh": {"deepseek-flash": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}}}, "2026-12-05": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0, "gio": {"00": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "01": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "02": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "03": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "04": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "05": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "06": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "07": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "08": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "09": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "10": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "11": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "12": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "13": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "14": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "15": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "16": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "17": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "18": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "19": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "20": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "21": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "22": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "23": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}}, "mo_hinh": {"deepseek-flash": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}}}, "2026-12-06": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0, "gio": {"00": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "01": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "02": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "03": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "04": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "05": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "06": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "07": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "08": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "09": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "10": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "11": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "12": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "13": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "14": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "15": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "16": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "17": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "18": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "19": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "20": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "21": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "22": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "23": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}}, "mo_hinh": {"deepseek-flash": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}}}, "2026-12-07": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0, "gio": {"00": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "01": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "02": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "03": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "04": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "05": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "06": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "07": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "08": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "09": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "10": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "11": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "12": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "13": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "14": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "15": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "16": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "17": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "18": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "19": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "20": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "21": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "22": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "23": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}}, "mo_hinh": {"deepseek-flash": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}}}, "2026-12-08": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0, "gio": {"00": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "01": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "02": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "03": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "04": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "05": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "06": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "07": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "08": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "09": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "10": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "11": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "12": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "13": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "14": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "15": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "16": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "17": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "18": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "19": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "20": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "21": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "22": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "23": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}}, "mo_hinh": {"deepseek-flash": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}}}, "2026-12-09": {"cost": 0.086296602, "request": 72, "hit": 6797184, "miss": 129995, "out": 77343, "gio": {"00": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "01": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "02": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "03": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "04": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "05": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "06": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "07": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "08": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "09": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "10": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "11": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "12": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "13": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "14": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "15": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "16": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "17": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "18": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "19": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "20": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "21": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "22": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "23": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}}, "mo_hinh": {"deepseek-flash": {"cost": 0.086296602, "request": 72, "hit": 6797184, "miss": 129995, "out": 77343}}}, "2026-12-10": {"cost": 0.79880499, "request": 488, "hit": 80515840, "miss": 532162, "out": 577128, "gio": {"00": {"cost": 0.038490804, "request": 10, "hit": 1533568, "miss": 158246, "out": 16922}, "01": {"cost": 0.05647749, "request": 34, "hit": 7198080, "miss": 19899, "out": 53164}, "02": {"cost": 0.054962856, "request": 44, "hit": 6212352, "miss": 54256, "out": 46979}, "03": {"cost": 0.044828346, "request": 55, "hit": 3394432, "miss": 55839, "out": 43782}, "04": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "05": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "06": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "07": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "08": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "09": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "10": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "11": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "12": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "13": {"cost": 0.026333628, "request": 10, "hit": 1198976, "miss": 16010, "out": 33892}, "14": {"cost": 0.095198616, "request": 20, "hit": 3524736, "miss": 8930, "out": 59476}, "15": {"cost": 0.059228496, "request": 14, "hit": 3206016, "miss": 25680, "out": 26907}, "16": {"cost": 0.080677404, "request": 20, "hit": 5619584, "miss": 7773, "out": 37190}, "17": {"cost": 0.027208224, "request": 9, "hit": 2789504, "miss": 9548, "out": 6339}, "18": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "19": {"cost": 0.01253862, "request": 5, "hit": 1616640, "miss": 2262, "out": 12249}, "20": {"cost": 0.07814082, "request": 45, "hit": 12384640, "miss": 45150, "out": 57024}, "21": {"cost": 0.086049834, "request": 97, "hit": 12217728, "miss": 52247, "out": 69266}, "22": {"cost": 0.124896996, "request": 116, "hit": 17589632, "miss": 63274, "out": 104395}, "23": {"cost": 0.013772856, "request": 9, "hit": 2029952, "miss": 13048, "out": 9543}}, "mo_hinh": {"deepseek-flash": {"cost": 0.79880499, "request": 488, "hit": 80515840, "miss": 532162, "out": 577128}}}, "2026-12-11": {"cost": 3.866675214, "request": 1707, "hit": 294614272, "miss": 5811784, "out": 1735557, "gio": {"00": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "01": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "02": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "03": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "04": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "05": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "06": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "07": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "08": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "09": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "10": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "11": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "12": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "13": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "14": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "15": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "16": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "17": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "18": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "19": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "20": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "21": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "22": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "23": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}}, "mo_hinh": {"deepseek-flash": {"cost": 3.866675214, "request": 1707, "hit": 294614272, "miss": 5811784, "out": 1735557}}}, "2026-12-12": {"cost": 0.45635406, "request": 354, "hit": 40174720, "miss": 563602, "out": 418816, "gio": {"00": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "01": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "02": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "03": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "04": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "05": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "06": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "07": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "08": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "09": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "10": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "11": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "12": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "13": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "14": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "15": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "16": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "17": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "18": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "19": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "20": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "21": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "22": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "23": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}}, "mo_hinh": {"deepseek-flash": {"cost": 0.45635406, "request": 354, "hit": 40174720, "miss": 563602, "out": 418816}}}, "2026-12-13": {"cost": 2.215349202, "request": 1624, "hit": 234998784, "miss": 3609683, "out": 1614834, "gio": {"00": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "01": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "02": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "03": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "04": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "05": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "06": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "07": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "08": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "09": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "10": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "11": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "12": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "13": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "14": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "15": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "16": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "17": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "18": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "19": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "20": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "21": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "22": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "23": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}}, "mo_hinh": {"deepseek-flash": {"cost": 2.215349202, "request": 1624, "hit": 234998784, "miss": 3609683, "out": 1614834}}}, "2026-12-14": {"cost": 2.081995338, "request": 1054, "hit": 183020544, "miss": 2699458, "out": 1087836, "gio": {"00": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "01": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "02": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "03": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "04": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "05": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "06": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "07": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "08": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "09": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "10": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "11": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "12": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "13": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "14": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "15": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "16": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "17": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "18": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "19": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "20": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "21": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "22": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "23": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}}, "mo_hinh": {"deepseek-flash": {"cost": 2.081995338, "request": 1054, "hit": 183020544, "miss": 2699458, "out": 1087836}}}, "2026-12-15": {"cost": 0.17196603, "request": 59, "hit": 10968960, "miss": 603737, "out": 80831, "gio": {"00": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "01": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "02": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "03": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "04": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "05": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "06": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "07": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "08": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "09": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "10": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "11": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "12": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "13": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "14": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "15": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "16": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "17": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "18": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "19": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "20": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "21": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "22": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}, "23": {"cost": 0.0, "request": 0, "hit": 0, "miss": 0, "out": 0}}, "mo_hinh": {"deepseek-flash": {"cost": 0.17196603, "request": 59, "hit": 10968960, "miss": 603737, "out": 80831}}}}, "so_file": 0, "nguon": ["DeepSeek Platform API", "usage_data_2026-12-10_2026-12-10.zip"], "tao_luc": "15/12/2026 02:08:02", "tu_ngay": "2026-12-01", "den_ngay": "2026-12-15", "so_du": 44.960957104, "tong_chi_toan_bo": 10.039042896}</script>
+<script>
+(function () {
+  const GOC = JSON.parse(document.getElementById('du-lieu').textContent);
+  let duLieu = JSON.parse(JSON.stringify(GOC));
+
+  function ngayMacDinh(dl) {
+    const ds = Object.keys(dl.ngay).sort();
+    for (let i = ds.length - 1; i >= 0; i--) {
+      const v = dl.ngay[ds[i]];
+      if (v.cost || v.request || v.hit || v.miss || v.out) return ds[i];
+    }
+    return ds[ds.length - 1] || null;
+  }
+  let ngayChon = ngayMacDinh(duLieu);
+
+  const $ = (id) => document.getElementById(id);
+  const tooltip = $('tooltip');
+
+  function fmtTien(x) {
+    if (!x) return '$0';
+    return x >= 1
+      ? '$' + x.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})
+      : '$' + x.toFixed(4);
+  }
+  function fmtSo(x) {
+    return (Number(x) || 0).toLocaleString('en-US');
+  }
+  function ngayDep(s) {
+    const p = s.split('-');
+    return p[2] + '/' + p[1] + '/' + p[0];
+  }
+  function ngayNgan(s) {
+    const p = s.split('-');
+    return p[2] + '/' + p[1];
+  }
+  function el(tag, attrs, text) {
+    const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const k in (attrs || {})) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  function hienTip(ev, html) {
+    tooltip.innerHTML = html;
+    tooltip.style.display = 'block';
+    tooltip.style.left = Math.min(ev.clientX + 12, window.innerWidth - 280) + 'px';
+    tooltip.style.top = (ev.clientY + 12) + 'px';
+  }
+  function anTip() { tooltip.style.display = 'none'; }
+  function chonNgay(s) {
+    ngayChon = s;
+    veTatCa();
+  }
+
+  function tongNgay(v) {
+    return (v.hit || 0) + (v.miss || 0) + (v.out || 0);
+  }
+
+  function veKpi() {
+    const ds = Object.keys(duLieu.ngay).sort();
+    const dsDung = ds.filter((d) => {
+      const v = duLieu.ngay[d];
+      return v.cost || v.request || v.hit || v.miss || v.out;
+    });
+    const tongCost = ds.reduce((s, d) => s + duLieu.ngay[d].cost, 0);
+    const tongReq = ds.reduce((s, d) => s + duLieu.ngay[d].request, 0);
+    const tongTok = ds.reduce((s, d) => s + tongNgay(duLieu.ngay[d]), 0);
+    let caoNhat = null;
+    dsDung.forEach((d) => {
+      if (!caoNhat || duLieu.ngay[d].cost > duLieu.ngay[caoNhat].cost) caoNhat = d;
+    });
+    const tb = dsDung.length ? tongCost / dsDung.length : 0;
+    const ky = (duLieu.tu_ngay && duLieu.den_ngay)
+      ? ngayDep(duLieu.tu_ngay) + ' → ' + ngayDep(duLieu.den_ngay)
+      : (ds.length ? ngayDep(ds[0]) + ' → ' + ngayDep(ds[ds.length - 1]) : '');
+    let them = '';
+    if (duLieu.so_du !== undefined) {
+      them += '<div class="box"><div class="nhan">🏦 Số dư còn lại</div>' +
+        '<div class="so">' + fmtTien(duLieu.so_du) + '</div>' +
+        '<div class="phu">' + duLieu.currency + '</div></div>';
+    }
+    $('khu-kpi').innerHTML =
+      '<div class="box"><div class="nhan">💰 Tổng chi phí trong kỳ</div>' +
+      '<div class="so">' + fmtTien(tongCost) + '</div>' +
+      '<div class="phu">' + ky + '</div></div>' +
+      '<div class="box"><div class="nhan">📅 Số ngày có dùng</div>' +
+      '<div class="so">' + fmtSo(dsDung.length) + '</div>' +
+      '<div class="phu">trên ' + fmtSo(ds.length) + ' ngày trong kỳ</div></div>' +
+      '<div class="box"><div class="nhan">📈 Trung bình mỗi ngày dùng</div>' +
+      '<div class="so">' + fmtTien(tb) + '</div><div class="phu">trên ' +
+      fmtSo(dsDung.length) + ' ngày có dùng</div></div>' +
+      '<div class="box"><div class="nhan">🔥 Ngày tốn nhất</div><div class="so">' +
+      (caoNhat ? fmtTien(duLieu.ngay[caoNhat].cost) : '$0') +
+      '</div><div class="phu">' + (caoNhat ? ngayDep(caoNhat) : '') + '</div></div>' +
+      '<div class="box"><div class="nhan">🔁 Tổng request</div><div class="so">' +
+      fmtSo(tongReq) + '</div><div class="phu">lượt gọi API</div></div>' +
+      '<div class="box"><div class="nhan">🧮 Tổng token</div><div class="so">' +
+      fmtSo(tongTok) + '</div><div class="phu">vào + ra</div></div>' + them;
+  }
+
+  function veBieuDoNgay() {
+    const ds = Object.keys(duLieu.ngay).sort();
+    const khu = $('chart-ngay');
+    khu.innerHTML = '';
+    if (!ds.length) { khu.textContent = 'Chưa có dữ liệu.'; return; }
+    const W = 760, H = 320, ml = 64, mr = 20, mt = 30, mb = 54;
+    const pw = W - ml - mr, ph = H - mt - mb;
+    const maxVal = Math.max(...ds.map((d) => duLieu.ngay[d].cost), 0.0001);
+    const mu = Math.pow(10, Math.floor(Math.log10(maxVal)));
+    const frac = maxVal / mu;
+    const nice = frac <= 1 ? 1 : frac <= 2 ? 2 : frac <= 5 ? 5 : 10;
+    const yMax = nice * mu;
+    const svg = el('svg', {viewBox: '0 0 ' + W + ' ' + H});
+
+    for (let i = 0; i <= 4; i++) {
+      const y = mt + ph - (ph * i / 4);
+      svg.appendChild(el('line', {x1: ml, x2: W - mr, y1: y, y2: y,
+        stroke: 'rgba(255,90,115,.22)', 'stroke-width': 1}));
+      svg.appendChild(el('text', {x: ml - 8, y: y + 4, 'text-anchor': 'end',
+        'font-size': 11, fill: '#f3b3be'}, fmtTien(yMax * i / 4)));
+    }
+
+    const slot = pw / ds.length;
+    const barW = Math.min(90, Math.max(14, slot * 0.55));
+    const nhanMoi = ds.length > 14 ? Math.ceil(ds.length / 12) : 1;
+
+    ds.forEach((d, i) => {
+      const v = duLieu.ngay[d];
+      const x = ml + i * slot + (slot - barW) / 2;
+      const bh = Math.max(0, (v.cost / yMax) * ph);
+      const y = mt + ph - bh;
+      const dangChon = d === ngayChon;
+      const rect = el('rect', {
+        x: x, y: y, width: barW, height: Math.max(bh, 1), rx: 5,
+        fill: dangChon ? '#ff2d55' : '#9e1b2e',
+        style: 'cursor:pointer; transition: fill .15s;' +
+          ' filter: drop-shadow(0 0 6px rgba(255,45,85,.85));'
+      });
+      rect.addEventListener('click', () => chonNgay(d));
+      rect.addEventListener('mousemove', (ev) => hienTip(ev,
+        '<b>' + ngayDep(d) + '</b><br>💰 ' + fmtTien(v.cost) + '<br>' +
+        '🔁 ' + fmtSo(v.request) + ' request<br>' +
+        '🧮 ' + fmtSo(tongNgay(v)) + ' token'));
+      rect.addEventListener('mouseleave', anTip);
+      svg.appendChild(rect);
+
+      if (v.cost > 0) {
+        svg.appendChild(el('text', {
+          x: x + barW / 2, y: Math.max(14, y - 6), 'text-anchor': 'middle',
+          'font-size': 10, fill: '#ffe3e8', 'font-weight': 700
+        }, fmtTien(v.cost)));
+      }
+
+      if (i % nhanMoi === 0 || i === ds.length - 1) {
+        const t = el('text', {
+          x: ml + i * slot + slot / 2, y: H - 28, 'text-anchor': 'middle',
+          'font-size': 11, fill: dangChon ? '#ffffff' : '#e7a6b1',
+          'font-weight': dangChon ? 700 : 400
+        }, ngayNgan(d));
+        svg.appendChild(t);
+      }
+    });
+    khu.appendChild(svg);
+  }
+
+  function veBieuDoGio() {
+    const khu = $('chart-gio');
+    khu.innerHTML = '';
+    if (!ngayChon || !duLieu.ngay[ngayChon]) {
+      khu.textContent = 'Chưa có dữ liệu.';
+      return;
+    }
+    const v = duLieu.ngay[ngayChon];
+    $('tieu-de-gio').textContent = '⏰ Chi phí theo giờ — ' + ngayDep(ngayChon);
+    const gioKey = (h) => String(h).padStart(2, '0');
+    const coGio = Array.from({length: 24}, (_, h) => v.gio[gioKey(h)])
+      .some((o) => o && (o.cost || o.request || o.hit || o.miss || o.out));
+    if (!coGio) {
+      khu.innerHTML = '<div class="mo-ta">Ngày này chỉ có tổng theo ngày,' +
+        ' chưa có chi tiết theo giờ.</div>';
+      return;
+    }
+    const W = 760, H = 290, ml = 64, mr = 20, mt = 26, mb = 44;
+    const pw = W - ml - mr, ph = H - mt - mb;
+    const vals = Array.from({length: 24}, (_, h) => (v.gio[gioKey(h)] || {}).cost || 0);
+    const maxVal = Math.max(...vals, 0.0001);
+    const mu = Math.pow(10, Math.floor(Math.log10(maxVal)));
+    const frac = maxVal / mu;
+    const nice = frac <= 1 ? 1 : frac <= 2 ? 2 : frac <= 5 ? 5 : 10;
+    const yMax = nice * mu;
+    const svg = el('svg', {viewBox: '0 0 ' + W + ' ' + H});
+
+    for (let i = 0; i <= 4; i++) {
+      const y = mt + ph - (ph * i / 4);
+      svg.appendChild(el('line', {x1: ml, x2: W - mr, y1: y, y2: y,
+        stroke: 'rgba(255,90,115,.22)', 'stroke-width': 1}));
+      svg.appendChild(el('text', {x: ml - 8, y: y + 4, 'text-anchor': 'end',
+        'font-size': 11, fill: '#f3b3be'}, fmtTien(yMax * i / 4)));
+    }
+
+    const slot = pw / 24;
+    const barW = Math.max(8, slot * 0.62);
+    vals.forEach((val, h) => {
+      const o = v.gio[gioKey(h)] || {cost: 0, request: 0, hit: 0, miss: 0, out: 0};
+      const x = ml + h * slot + (slot - barW) / 2;
+      const bh = (val / yMax) * ph;
+      const y = mt + ph - bh;
+      const rect = el('rect', {
+        x: x, y: y, width: barW, height: Math.max(bh, val ? 2 : 1), rx: 3,
+        fill: val ? '#ff3b5c' : 'rgba(255,90,115,.18)',
+        style: val ? 'filter: drop-shadow(0 0 5px rgba(255,45,85,.9));' : ''
+      });
+      rect.addEventListener('mousemove', (ev) => hienTip(ev,
+        '<b>' + String(h).padStart(2, '0') + ':00–' +
+        String(h + 1).padStart(2, '0') + ':00</b><br>💰 ' + fmtTien(val) +
+        '<br>🔁 ' + fmtSo(o.request) + ' request<br>🧮 ' +
+        fmtSo(tongNgay(o)) + ' token'));
+      rect.addEventListener('mouseleave', anTip);
+      svg.appendChild(rect);
+
+      if (h % 2 === 0) {
+        svg.appendChild(el('text', {
+          x: ml + h * slot + slot / 2, y: H - 18, 'text-anchor': 'middle',
+          'font-size': 10, fill: '#e7a6b1'
+        }, String(h).padStart(2, '0') + 'h'));
+      }
+    });
+    khu.appendChild(svg);
+  }
+
+  function veBieuDoToken() {
+    const khu = $('chart-token');
+    khu.innerHTML = '';
+    const nguon = ngayChon && duLieu.ngay[ngayChon] ? duLieu.ngay[ngayChon]
+      : Object.values(duLieu.ngay)[0];
+    $('mo-ta-token').textContent = ngayChon
+      ? 'Ngày ' + ngayDep(ngayChon) : '';
+    if (!nguon) return;
+    const phan = [
+      {ten: 'Cache trúng', gt: nguon.hit, mau: '#ff2d55'},
+      {ten: 'Cache trượt', gt: nguon.miss, mau: '#ffb703'},
+      {ten: 'Token ra', gt: nguon.out, mau: '#ff6fd8'}
+    ];
+    const tong = phan.reduce((s, p) => s + p.gt, 0);
+    const W = 260, H = 220, cx = 130, cy = 108, r = 78, day = 26;
+    const svg = el('svg', {viewBox: '0 0 ' + W + ' ' + H});
+
+    if (!tong) {
+      svg.appendChild(el('circle', {cx: cx, cy: cy, r: r, fill: 'none',
+        stroke: 'rgba(255,90,115,.2)', 'stroke-width': day}));
+      svg.appendChild(el('text', {x: cx, y: cy + 4, 'text-anchor': 'middle',
+        'font-size': 12, fill: '#f3b3be'}, 'Không có dữ liệu'));
+    } else {
+      let goc = -Math.PI / 2;
+      const haiPi = Math.PI * 2;
+      phan.forEach((p) => {
+        if (!p.gt) return;
+        const tiLe = p.gt / tong;
+        const gocCuoi = goc + tiLe * haiPi;
+        const x1 = cx + r * Math.cos(goc), y1 = cy + r * Math.sin(goc);
+        const x2 = cx + r * Math.cos(gocCuoi), y2 = cy + r * Math.sin(gocCuoi);
+        const lon = tiLe > 0.5 ? 1 : 0;
+        const path = el('path', {
+          d: 'M ' + x1 + ' ' + y1 +
+             ' A ' + r + ' ' + r + ' 0 ' + lon + ' 1 ' + x2 + ' ' + y2,
+          fill: 'none', stroke: p.mau, 'stroke-width': day,
+          style: 'cursor:pointer; filter: drop-shadow(0 0 6px ' + p.mau + ');'
+        });
+        path.addEventListener('mousemove', (ev) => hienTip(ev,
+          '<b>' + p.ten + '</b><br>' + fmtSo(p.gt) + ' token (' +
+          (tiLe * 100).toFixed(1) + '%)'));
+        path.addEventListener('mouseleave', anTip);
+        svg.appendChild(path);
+        goc = gocCuoi;
+      });
+      svg.appendChild(el('text', {x: cx, y: cy - 2, 'text-anchor': 'middle',
+        'font-size': 15, 'font-weight': 700, fill: '#ffffff'},
+        fmtSo(tong)));
+      svg.appendChild(el('text', {x: cx, y: cy + 16, 'text-anchor': 'middle',
+        'font-size': 10, fill: '#f3b3be'}, 'tổng token'));
+    }
+    khu.appendChild(svg);
+    $('chu-thich-token').innerHTML = phan.map((p) =>
+      '<span><span class="cham" style="background:' + p.mau + '"></span>' +
+      p.ten + ': ' + fmtSo(p.gt) + ' (' +
+      (tong ? ((p.gt / tong) * 100).toFixed(1) : '0.0') + '%)</span>').join('');
+  }
+
+  function thuViet(s) {
+    const p = s.split('-');
+    const d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    return ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm',
+            'Thứ Sáu', 'Thứ Bảy'][d.getDay()];
+  }
+
+  function veBangNgay() {
+    const ds = Object.keys(duLieu.ngay).sort();
+    const body = $('bang-ngay');
+    let html = '';
+    let tong = 0, tongR = 0, tongH = 0, tongM = 0, tongO = 0;
+    let luyKe = 0;
+    ds.forEach((d, i) => {
+      const v = duLieu.ngay[d];
+      tong += v.cost; tongR += v.request;
+      tongH += v.hit; tongM += v.miss; tongO += v.out;
+      luyKe += v.cost;
+      html += '<tr data-ngay="' + d + '" class="' +
+        (d === ngayChon ? 'dang-chon' : '') + '">' +
+        '<td>' + (i + 1) + '</td>' +
+        '<td>' + ngayDep(d) + '</td>' +
+        '<td>' + thuViet(d) + '</td>' +
+        '<td>' + fmtTien(v.cost) + '</td>' +
+        '<td>' + fmtTien(luyKe) + '</td>' +
+        '<td>' + fmtSo(v.request) + '</td>' +
+        '<td>' + fmtSo(v.hit) + '</td>' +
+        '<td>' + fmtSo(v.miss) + '</td>' +
+        '<td>' + fmtSo(v.out) + '</td>' +
+        '<td>' + fmtSo(tongNgay(v)) + '</td></tr>';
+    });
+    html += '<tr style="font-weight:700;background:rgba(140,0,7,.45)">' +
+      '<td></td><td>TỔNG</td><td></td><td>' + fmtTien(tong) +
+      '</td><td>' + fmtTien(tong) + '</td><td>' + fmtSo(tongR) +
+      '</td><td>' + fmtSo(tongH) + '</td><td>' + fmtSo(tongM) +
+      '</td><td>' + fmtSo(tongO) + '</td><td>' +
+      fmtSo(tongH + tongM + tongO) + '</td></tr>';
+    body.innerHTML = html;
+    body.querySelectorAll('tr[data-ngay]').forEach((tr) => {
+      tr.addEventListener('click', () => chonNgay(tr.dataset.ngay));
+    });
+  }
+
+  function taiCsvNgay() {
+    const ds = Object.keys(duLieu.ngay).sort();
+    const dong = [['STT', 'Ngày', 'Thứ', 'Chi phí (USD)', 'Lũy kế (USD)',
+      'Request', 'Token cache trúng', 'Token cache trượt', 'Token ra',
+      'Tổng token']];
+    let tong = 0, luyKe = 0;
+    ds.forEach((d, i) => {
+      const v = duLieu.ngay[d];
+      tong += v.cost; luyKe += v.cost;
+      dong.push([i + 1, ngayDep(d), thuViet(d), v.cost.toFixed(6),
+        luyKe.toFixed(6), v.request, v.hit, v.miss, v.out, tongNgay(v)]);
+    });
+    dong.push(['', 'TỔNG', '', tong.toFixed(6), tong.toFixed(6),
+      dong.slice(1).reduce((s, r) => s + Number(r[5]), 0),
+      dong.slice(1).reduce((s, r) => s + Number(r[6]), 0),
+      dong.slice(1).reduce((s, r) => s + Number(r[7]), 0),
+      dong.slice(1).reduce((s, r) => s + Number(r[8]), 0),
+      dong.slice(1).reduce((s, r) => s + Number(r[9]), 0)]);
+    const csv = String.fromCharCode(65279) + dong.map((r) => r.map((c) => {
+      const s = String(c);
+      const can = s.indexOf('"') >= 0 || s.indexOf(',') >= 0 ||
+        s.indexOf(String.fromCharCode(10)) >= 0;
+      return can ? '"' + s.replace(/"/g, '""') + '"' : s;
+    }).join(',')).join(String.fromCharCode(13, 10));
+    const blob = new Blob([csv], {type: 'text/csv;charset=utf-8'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'bao_cao_tien_deepseek_theo_ngay.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  function veBangGio() {
+    const body = $('bang-gio');
+    if (!ngayChon || !duLieu.ngay[ngayChon]) {
+      body.innerHTML = '';
+      return;
+    }
+    $('tieu-de-bang-gio').textContent = '🕒 Chi tiết theo giờ — ' +
+      ngayDep(ngayChon);
+    const v = duLieu.ngay[ngayChon];
+    let html = '';
+    for (let h = 0; h < 24; h++) {
+      const o = v.gio[String(h).padStart(2, '0')];
+      if (!(o.cost || o.request || o.hit || o.miss || o.out)) continue;
+      html += '<tr>' +
+        '<td>' + String(h).padStart(2, '0') + ':00–' +
+        String(h + 1).padStart(2, '0') + ':00</td>' +
+        '<td>' + fmtTien(o.cost) + '</td>' +
+        '<td>' + fmtSo(o.request) + '</td>' +
+        '<td>' + fmtSo(o.hit) + '</td>' +
+        '<td>' + fmtSo(o.miss) + '</td>' +
+        '<td>' + fmtSo(o.out) + '</td>' +
+        '<td>' + fmtSo(tongNgay(o)) + '</td></tr>';
+    }
+    body.innerHTML = html || '<tr><td colspan="7">Ngày này chưa có chi tiết theo giờ.</td></tr>';
+  }
+
+  function veBangModel() {
+    const gop = {};
+    Object.values(duLieu.ngay).forEach((v) => {
+      for (const m in v.mo_hinh) {
+        const o = gop[m] || (gop[m] = {cost: 0, request: 0, hit: 0, miss: 0, out: 0});
+        const x = v.mo_hinh[m];
+        o.cost += x.cost; o.request += x.request;
+        o.hit += x.hit; o.miss += x.miss; o.out += x.out;
+      }
+    });
+    const ds = Object.keys(gop).sort((a, b) => gop[b].cost - gop[a].cost);
+    $('bang-model').innerHTML = ds.map((m) => {
+      const o = gop[m];
+      return '<tr><td>' + m + '</td><td>' + fmtTien(o.cost) + '</td>' +
+        '<td>' + fmtSo(o.request) + '</td><td>' + fmtSo(o.hit) + '</td>' +
+        '<td>' + fmtSo(o.miss) + '</td><td>' + fmtSo(o.out) + '</td></tr>';
+    }).join('') || '<tr><td colspan="6">Không có dữ liệu.</td></tr>';
+  }
+
+  function veTatCa() {
+    veKpi();
+    veBieuDoNgay();
+    veBieuDoGio();
+    veBieuDoToken();
+    veBangNgay();
+    veBangGio();
+    veBangModel();
+  }
+
+  function tachCsv(text) {
+    const rows = [];
+    let row = [], cur = '', trongNgoac = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (trongNgoac) {
+        if (c === '"' && text[i + 1] === '"') { cur += '"'; i++; }
+        else if (c === '"') trongNgoac = false;
+        else cur += c;
+      } else {
+        if (c === '"') trongNgoac = true;
+        else if (c === ',') { row.push(cur); cur = ''; }
+        else if (c === '\n' || c === '\r') {
+          if (c === '\r' && text[i + 1] === '\n') i++;
+          row.push(cur); cur = '';
+          if (row.some((x) => x.length)) rows.push(row);
+          row = [];
+        } else cur += c;
+      }
+    }
+    row.push(cur);
+    if (row.some((x) => x.length)) rows.push(row);
+    return rows;
+  }
+
+  async function xuLyFile(files) {
+    const dsFile = Array.from(files);
+    if (!dsFile.length) return;
+    const tam = {};
+    function oTam(ngay) {
+      return tam[ngay] || (tam[ngay] = {
+        cost: {}, amount: {}
+      });
+    }
+    for (const f of dsFile) {
+      const text = await f.text();
+      const rows = tachCsv(text.replace(/^\ufeff/, ''));
+      if (rows.length < 2) continue;
+      const dau = rows[0].map((s) => s.trim());
+      const coCost = dau.includes('cost') && dau.includes('currency');
+      const coAmount = dau.includes('type') && dau.includes('amount');
+      if (!coCost && !coAmount) continue;
+      const idx = {};
+      dau.forEach((t, i) => idx[t] = i);
+      for (let r = 1; r < rows.length; r++) {
+        const row = rows[r];
+        const ts = (row[idx.start_time_iso] || '').trim();
+        if (ts.length < 13) continue;
+        const ngay = ts.slice(0, 10), gio = ts.slice(11, 13);
+        if (coCost) {
+          const c = parseFloat(row[idx.cost] || 0) || 0;
+          const model = (row[idx.model] || row[idx.name] || '-').trim();
+          const t = oTam(ngay);
+          const g = t.cost[gio] || (t.cost[gio] = {cost: 0});
+          g.cost += c;
+          const m = t.cost['_model_' + model] ||
+            (t.cost['_model_' + model] = {cost: 0});
+          m.cost += c;
+        }
+        if (coAmount) {
+          const mapType = {
+            request_count: 'request',
+            input_cache_hit_tokens: 'hit',
+            input_cache_miss_tokens: 'miss',
+            output_tokens: 'out'
+          };
+          const loai = mapType[(row[idx.type] || '').trim()];
+          if (!loai) continue;
+          const val = parseInt(parseFloat(row[idx.amount] || 0) || 0, 10);
+          const model = (row[idx.model] || row[idx.name] || '-').trim();
+          const t = oTam(ngay);
+          const g = t.amount[gio] || (t.amount[gio] = {});
+          g[loai] = (g[loai] || 0) + val;
+          const m = t.amount['_model_' + model] ||
+            (t.amount['_model_' + model] = {});
+          m[loai] = (m[loai] || 0) + val;
+        }
+      }
+    }
+    const dsNgay = Object.keys(tam);
+    if (!dsNgay.length) {
+      $('trang-thai-tai').textContent = 'Không nhận ra file CSV hợp lệ.';
+      return;
+    }
+    dsNgay.forEach((ngay) => {
+      const o = duLieu.ngay[ngay] || (duLieu.ngay[ngay] = {
+        cost: 0, request: 0, hit: 0, miss: 0, out: 0,
+        gio: {}, mo_hinh: {}
+      });
+      for (let h = 0; h < 24; h++) {
+        const hk = String(h).padStart(2, '0');
+        if (!o.gio[hk]) o.gio[hk] = {
+          cost: 0, request: 0, hit: 0, miss: 0, out: 0};
+      }
+      const t = tam[ngay];
+      if (Object.keys(t.cost).length) {
+        o.cost = 0;
+        for (let h = 0; h < 24; h++) o.gio[String(h).padStart(2, '0')].cost = 0;
+        o.mo_hinh = {};
+        for (const k in t.cost) {
+          if (k.startsWith('_model_')) {
+            const ten = k.slice(7);
+            const mm = o.mo_hinh[ten] || (o.mo_hinh[ten] = {
+              cost: 0, request: 0, hit: 0, miss: 0, out: 0});
+            mm.cost += t.cost[k].cost;
+          } else {
+            o.gio[k].cost += t.cost[k].cost;
+            o.cost += t.cost[k].cost;
+          }
+        }
+      }
+      if (Object.keys(t.amount).length) {
+        o.request = o.hit = o.miss = o.out = 0;
+        for (let h = 0; h < 24; h++) {
+          const hk = String(h).padStart(2, '0');
+          o.gio[hk].request = 0;
+          o.gio[hk].hit = 0;
+          o.gio[hk].miss = 0;
+          o.gio[hk].out = 0;
+        }
+        for (const k in t.amount) {
+          if (k.startsWith('_model_')) {
+            const ten = k.slice(7);
+            const mm = o.mo_hinh[ten] || (o.mo_hinh[ten] = {
+              cost: 0, request: 0, hit: 0, miss: 0, out: 0});
+            for (const f in t.amount[k]) mm[f] = t.amount[k][f];
+          } else {
+            for (const f in t.amount[k]) {
+              o.gio[k][f] += t.amount[k][f];
+              o[f] += t.amount[k][f];
+            }
+          }
+        }
+      }
+    });
+    ngayChon = ngayMacDinh(duLieu);
+    $('trang-thai-tai').textContent = 'Đã thêm ' + dsNgay.length +
+      ' ngày từ ' + dsFile.length + ' file.';
+    veTatCa();
+  }
+
+  $('nut-tai-csv').addEventListener('click', taiCsvNgay);
+  $('file-csv').addEventListener('change', (ev) => xuLyFile(ev.target.files));
+  $('nut-goc').addEventListener('click', () => {
+    duLieu = JSON.parse(JSON.stringify(GOC));
+    ngayChon = ngayMacDinh(duLieu);
+    $('trang-thai-tai').textContent = 'Đã dùng lại dữ liệu gốc.';
+    veTatCa();
+  });
+
+  veTatCa();
+})();
+</script>
+</body>
+</html>
